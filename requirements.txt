@@ -1,0 +1,52 @@
+# --- Core Framework & Server ---
+fastapi>=0.110.0
+uvicorn>=0.28.0
+starlette
+pydantic>=2.0.0
+python-dotenv>=1.0.0
+requests>=2.31.0
+httpx>=0.27.0
+anyio>=4.0.0
+
+# --- Streamlit UI ---
+streamlit>=1.32.0
+
+# --- LangChain & LangGraph Orchestration ---
+langchain-core>=0.2.0
+langchain-groq>=0.1.0
+langchain-google-genai>=1.0.0
+langgraph>=0.1.0
+langgraph-checkpoint-sqlite>=1.0.0
+langchain-mcp-adapters
+mcp>=1.0.0
+
+# --- Key Rotation & LLM API Providers ---
+google-genai
+groq
+huggingface_hub
+
+# --- Web Search & Web Scraping (Lightweight) ---
+ddgs
+beautifulsoup4
+markdownify
+
+# --- RAG Memory Vault & Vector Storage ---
+sqlite-vec
+sentence-transformers
+pillow
+
+# --- Services & Webhooks ---
+instagrapi
+
+# --- Data Profiling & Visualization ---
+pandas
+scikit-learn
+scipy
+matplotlib
+
+# --- YouTube Tools ---
+yt-dlp
+youtube-transcript-api
+
+# --- Math & Utilities ---
+simpleeval

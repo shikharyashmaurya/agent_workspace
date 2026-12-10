@@ -1,0 +1,31 @@
+# ==============================================================================
+#             UNIFIED AGENTIC WORKSPACE - DOCKER COMPOSE CONFIG
+# ==============================================================================
+# Coordinates ports mapping, loads variables from the local .env, and mounts
+# volume binders to persist chats and output files on the host computer.
+# ==============================================================================
+
+version: '3.8'
+
+services:
+  agentic-workspace:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: agentic-workspace-app
+    ports:
+      - "8000:8000"   # FastAPI Backend
+      - "8501:8501"   # Streamlit UI Client
+    env_file:
+      - ./src/.env
+    environment:
+      # Ensure browser testing runs headlessly inside the Docker environment
+      - HEADLESS=true
+    volumes:
+      # Persist SQLite dialogue history and checkpoints on the host
+      - ./src/chat_history.db:/app/src/chat_history.db
+      - ./src/chat_history.db-shm:/app/src/chat_history.db-shm
+      - ./src/chat_history.db-wal:/app/src/chat_history.db-wal
+      # Persist workspace files (plots, HTML reports, extracted elements) on the host
+      - ./src/workspace_files:/app/src/workspace_files
+    restart: unless-stopped

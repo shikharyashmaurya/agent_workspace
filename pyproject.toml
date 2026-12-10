@@ -1,0 +1,69 @@
+# ==============================================================================
+#             UNIFIED AGENTIC WORKSPACE - PROJECT TOOL CONFIG
+# ==============================================================================
+# Modern pyproject.toml specifying Python building, formatting, and linting rules.
+# ==============================================================================
+
+[build-system]
+requires = ["setuptools>=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "unified-agentic-workspace"
+version = "1.0.0"
+description = "Asynchronous LangGraph lightweight agentic workspace"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Shikhar" }
+]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Operating System :: OS Independent",
+]
+
+[tool.ruff]
+# Target Python version
+target-version = "py311"
+
+# Enable standard python linting categories:
+# - E, W: pycodestyle warnings & errors
+# - F: Pyflakes checks
+# - I: isort auto-sorting imports
+# - C90: McCabe complexity logic constraints
+# - B: flake8-bugbear common bugs detection
+select = ["E", "F", "W", "I", "C90", "B"]
+ignore = []
+
+# Exclude build artifacts and cache folders
+exclude = [
+    ".git",
+    ".venv",
+    "__pycache__",
+    "build",
+    "dist"
+]
+
+# Set maximum line length to 100 characters for optimal readability
+line-length = 100
+
+[tool.ruff.mccabe]
+max-complexity = 15
+
+[tool.ruff.isort]
+combine-as-imports = true
+known-first-party = ["config", "key_manager", "agents", "tools", "csv_analyst", "validator"]
+
+[tool.black]
+line-length = 100
+target-version = ['py311']
+include = '\.pyi?$'
+exclude = '''
+/(
+    \.git
+  | \.venv
+  | __pycache__
+)/
+'''
