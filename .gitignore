@@ -10,11 +10,13 @@ src/.env
 *.env
 !*.env.example
 
-# Python bytecode & caches
+# Local ML models & runtime caches
+all-MiniLM-L6-v2/
 __pycache__/
 *.py[cod]
 *$py.class
 .pytest_cache/
+.deepeval/
 .ruff_cache/
 .mypy_cache/
 
@@ -25,9 +27,19 @@ dist/
 
 # Local databases & runtime workspace artifacts
 *.db
+*.db-shm
+*.db-wal
 *.sqlite
 *.sqlite3
 src/workspace_files/
+
+# Validator runtime outputs
+**/validator/logs/*.log
+**/validator/screen.png
+**/validator/elements.json
+**/validator/test_plan.json
+**/validator/plan_artifacts/
+*.tmp.png
 
 # OS & editor files
 .DS_Store

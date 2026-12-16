@@ -1,0 +1,465 @@
+[
+  {
+    "id": "gold_001",
+    "tool_name": "web_search",
+    "prompt": "Search the web for latest breakthroughs in quantum computing 2026",
+    "expected_tools": ["web_search"],
+    "category": "web"
+  },
+  {
+    "id": "gold_002",
+    "tool_name": "web_search",
+    "prompt": "Find recent news articles about space exploration missions",
+    "expected_tools": ["web_search"],
+    "category": "web"
+  },
+  {
+    "id": "gold_003",
+    "tool_name": "web_search",
+    "prompt": "Look up who won the latest global AI benchmark competition online",
+    "expected_tools": ["web_search"],
+    "category": "web"
+  },
+  {
+    "id": "gold_004",
+    "tool_name": "web_search",
+    "prompt": "Google the current stock price and financial news of Nvidia",
+    "expected_tools": ["web_search"],
+    "category": "web"
+  },
+
+  {
+    "id": "gold_005",
+    "tool_name": "calculator",
+    "prompt": "Calculate 15% tip on a bill of $124.50 plus sqrt(144)",
+    "expected_tools": ["calculator"],
+    "category": "math"
+  },
+  {
+    "id": "gold_006",
+    "tool_name": "calculator",
+    "prompt": "What is 2 ** 10 divided by 32 rounded to 2 decimal places?",
+    "expected_tools": ["calculator"],
+    "category": "math"
+  },
+  {
+    "id": "gold_007",
+    "tool_name": "calculator",
+    "prompt": "Compute compound interest for 5000 principal at 6% annual rate over 5 years",
+    "expected_tools": ["calculator"],
+    "category": "math"
+  },
+  {
+    "id": "gold_008",
+    "tool_name": "calculator",
+    "prompt": "Evaluate expression: (45 * 12) - sin(pi / 4) + pow(3, 4)",
+    "expected_tools": ["calculator"],
+    "category": "math"
+  },
+
+  {
+    "id": "gold_009",
+    "tool_name": "write_file",
+    "prompt": "Save these meeting notes to a file named notes.txt in workspace",
+    "expected_tools": ["write_file", "write_workspace_file"],
+    "category": "file"
+  },
+  {
+    "id": "gold_010",
+    "tool_name": "write_file",
+    "prompt": "Write the JSON config payload into app_settings.json",
+    "expected_tools": ["write_file", "write_workspace_file"],
+    "category": "file"
+  },
+  {
+    "id": "gold_011",
+    "tool_name": "write_file",
+    "prompt": "Create a new file called summary.md containing the research results",
+    "expected_tools": ["write_file", "write_workspace_file"],
+    "category": "file"
+  },
+  {
+    "id": "gold_012",
+    "tool_name": "write_file",
+    "prompt": "Export this text block into workspace_files/output_data.csv",
+    "expected_tools": ["write_file", "write_workspace_file"],
+    "category": "file"
+  },
+
+  {
+    "id": "gold_013",
+    "tool_name": "read_file",
+    "prompt": "Read the contents of report.txt from workspace_files",
+    "expected_tools": ["read_file", "read_workspace_file"],
+    "category": "file"
+  },
+  {
+    "id": "gold_014",
+    "tool_name": "read_file",
+    "prompt": "Open and display what is stored inside schema.json",
+    "expected_tools": ["read_file", "read_workspace_file"],
+    "category": "file"
+  },
+  {
+    "id": "gold_015",
+    "tool_name": "read_file",
+    "prompt": "Get the file text from workspace_files/config.yaml",
+    "expected_tools": ["read_file", "read_workspace_file"],
+    "category": "file"
+  },
+  {
+    "id": "gold_016",
+    "tool_name": "read_file",
+    "prompt": "Show me the contents of log_output.txt",
+    "expected_tools": ["read_file", "read_workspace_file"],
+    "category": "file"
+  },
+
+  {
+    "id": "gold_017",
+    "tool_name": "list_workspace_files",
+    "prompt": "List all files currently present in workspace_files folder",
+    "expected_tools": ["list_workspace_files", "list_files"],
+    "category": "file"
+  },
+  {
+    "id": "gold_018",
+    "tool_name": "list_workspace_files",
+    "prompt": "What files are stored in my workspace directory?",
+    "expected_tools": ["list_workspace_files", "list_files"],
+    "category": "file"
+  },
+  {
+    "id": "gold_019",
+    "tool_name": "list_workspace_files",
+    "prompt": "Show me the filenames and directory listing of workspace folder",
+    "expected_tools": ["list_workspace_files", "list_files"],
+    "category": "file"
+  },
+  {
+    "id": "gold_020",
+    "tool_name": "list_workspace_files",
+    "prompt": "Check which documents and assets are saved in workspace",
+    "expected_tools": ["list_workspace_files", "list_files"],
+    "category": "file"
+  },
+
+  {
+    "id": "gold_021",
+    "tool_name": "validate_web_page",
+    "prompt": "Run visual QA and Playwright test validation on https://example.com",
+    "expected_tools": ["validate_web_page", "validate_page"],
+    "category": "qa"
+  },
+  {
+    "id": "gold_022",
+    "tool_name": "validate_web_page",
+    "prompt": "Scan the website URL for DOM elements, visual OCR text blocks, and execute browser test plan",
+    "expected_tools": ["validate_web_page", "validate_page"],
+    "category": "qa"
+  },
+  {
+    "id": "gold_023",
+    "tool_name": "validate_web_page",
+    "prompt": "Perform automated Playwright UI audit and element interaction verification on target web app",
+    "expected_tools": ["validate_web_page", "validate_page"],
+    "category": "qa"
+  },
+  {
+    "id": "gold_024",
+    "tool_name": "validate_web_page",
+    "prompt": "Check webpage layout accessibility and test interactive buttons using Playwright and Tesseract OCR",
+    "expected_tools": ["validate_web_page", "validate_page"],
+    "category": "qa"
+  },
+
+  {
+    "id": "gold_025",
+    "tool_name": "get_weather",
+    "prompt": "What is the weather forecast for Tokyo today?",
+    "expected_tools": ["get_weather", "check_weather"],
+    "category": "utility"
+  },
+  {
+    "id": "gold_026",
+    "tool_name": "get_weather",
+    "prompt": "Is it going to rain in London this afternoon?",
+    "expected_tools": ["get_weather", "check_weather"],
+    "category": "utility"
+  },
+  {
+    "id": "gold_027",
+    "tool_name": "get_weather",
+    "prompt": "Get current temperature and humidity report for New York City",
+    "expected_tools": ["get_weather", "check_weather"],
+    "category": "utility"
+  },
+  {
+    "id": "gold_028",
+    "tool_name": "get_weather",
+    "prompt": "Check the atmospheric conditions and weather in Paris",
+    "expected_tools": ["get_weather", "check_weather"],
+    "category": "utility"
+  },
+
+  {
+    "id": "gold_029",
+    "tool_name": "save_to_memory_vault",
+    "prompt": "Save concept 'Transformer Attention Mechanism' under AI category in memory vault",
+    "expected_tools": ["save_to_memory_vault", "save_concept"],
+    "category": "memory"
+  },
+  {
+    "id": "gold_030",
+    "tool_name": "save_to_memory_vault",
+    "prompt": "Store this project architecture summary permanently in the SQLite concept vault",
+    "expected_tools": ["save_to_memory_vault", "save_concept"],
+    "category": "memory"
+  },
+  {
+    "id": "gold_031",
+    "tool_name": "save_to_memory_vault",
+    "prompt": "Remember this Q&A pair about database indexing strategies in my memory vault",
+    "expected_tools": ["save_to_memory_vault", "save_concept"],
+    "category": "memory"
+  },
+  {
+    "id": "gold_032",
+    "tool_name": "save_to_memory_vault",
+    "prompt": "Persist user preference notes into vector memory database",
+    "expected_tools": ["save_to_memory_vault", "save_concept"],
+    "category": "memory"
+  },
+
+  {
+    "id": "gold_033",
+    "tool_name": "query_memory_vault",
+    "prompt": "Search memory vault for previously stored notes on Transformer models",
+    "expected_tools": ["query_memory_vault"],
+    "category": "memory"
+  },
+  {
+    "id": "gold_034",
+    "tool_name": "query_memory_vault",
+    "prompt": "Query vector database memory for concept entries about SQLite vector search",
+    "expected_tools": ["query_memory_vault"],
+    "category": "memory"
+  },
+  {
+    "id": "gold_035",
+    "tool_name": "query_memory_vault",
+    "prompt": "Recall what we saved earlier regarding key rotation strategies from memory vault",
+    "expected_tools": ["query_memory_vault"],
+    "category": "memory"
+  },
+  {
+    "id": "gold_036",
+    "tool_name": "query_memory_vault",
+    "prompt": "Lookup stored concepts in category 'database' from memory vault",
+    "expected_tools": ["query_memory_vault"],
+    "category": "memory"
+  },
+
+  {
+    "id": "gold_037",
+    "tool_name": "summarize_youtube_video",
+    "prompt": "Summarize YouTube video transcript for https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "expected_tools": ["summarize_youtube_video"],
+    "category": "media"
+  },
+  {
+    "id": "gold_038",
+    "tool_name": "summarize_youtube_video",
+    "prompt": "Extract captions and produce a 250-word breakdown of this YouTube talk",
+    "expected_tools": ["summarize_youtube_video"],
+    "category": "media"
+  },
+  {
+    "id": "gold_039",
+    "tool_name": "summarize_youtube_video",
+    "prompt": "Get key takeaways from YouTube URL youtube.com/watch?v=abc123xyz",
+    "expected_tools": ["summarize_youtube_video"],
+    "category": "media"
+  },
+  {
+    "id": "gold_040",
+    "tool_name": "summarize_youtube_video",
+    "prompt": "Fetch video transcript subtitles and summarize the YouTube tutorial",
+    "expected_tools": ["summarize_youtube_video"],
+    "category": "media"
+  },
+
+  {
+    "id": "gold_041",
+    "tool_name": "generate_data_plot",
+    "prompt": "Plot a scatter chart comparing engine displacement vs fuel efficiency and save PNG",
+    "expected_tools": ["generate_data_plot", "generate_plot"],
+    "category": "data"
+  },
+  {
+    "id": "gold_042",
+    "tool_name": "generate_data_plot",
+    "prompt": "Generate a bar graph of monthly sales performance data using matplotlib",
+    "expected_tools": ["generate_data_plot", "generate_plot"],
+    "category": "data"
+  },
+  {
+    "id": "gold_043",
+    "tool_name": "generate_data_plot",
+    "prompt": "Draw a line chart showing temperature trends over 12 months",
+    "expected_tools": ["generate_data_plot", "generate_plot"],
+    "category": "data"
+  },
+  {
+    "id": "gold_044",
+    "tool_name": "generate_data_plot",
+    "prompt": "Create a pie chart visualization of market share percentages",
+    "expected_tools": ["generate_data_plot", "generate_plot"],
+    "category": "data"
+  },
+
+  {
+    "id": "gold_045",
+    "tool_name": "fetch_webpage_content",
+    "prompt": "Scrape full HTML and convert page content to markdown for https://docs.python.org/3/",
+    "expected_tools": ["fetch_webpage_content", "get_webpage_content"],
+    "category": "web"
+  },
+  {
+    "id": "gold_046",
+    "tool_name": "fetch_webpage_content",
+    "prompt": "Fetch article markdown text from webpage URL https://news.ycombinator.com",
+    "expected_tools": ["fetch_webpage_content", "get_webpage_content"],
+    "category": "web"
+  },
+  {
+    "id": "gold_047",
+    "tool_name": "fetch_webpage_content",
+    "prompt": "Extract raw body text from specified link https://example.com/blog/post1",
+    "expected_tools": ["fetch_webpage_content", "get_webpage_content"],
+    "category": "web"
+  },
+  {
+    "id": "gold_048",
+    "tool_name": "fetch_webpage_content",
+    "prompt": "Download webpage content from URL and convert to markdown string",
+    "expected_tools": ["fetch_webpage_content", "get_webpage_content"],
+    "category": "web"
+  },
+
+  {
+    "id": "gold_049",
+    "tool_name": "ingest_document_to_vault",
+    "prompt": "Ingest document report.pdf, chunk text and store vector embeddings into vault",
+    "expected_tools": ["ingest_document_to_vault"],
+    "category": "rag"
+  },
+  {
+    "id": "gold_050",
+    "tool_name": "ingest_document_to_vault",
+    "prompt": "Chunk workspace file research_paper.pdf into 800-char segments and embed into RAG vault",
+    "expected_tools": ["ingest_document_to_vault"],
+    "category": "rag"
+  },
+  {
+    "id": "gold_051",
+    "tool_name": "ingest_document_to_vault",
+    "prompt": "Parse local markdown file manual.md and ingest chunks into memory vault",
+    "expected_tools": ["ingest_document_to_vault"],
+    "category": "rag"
+  },
+  {
+    "id": "gold_052",
+    "tool_name": "ingest_document_to_vault",
+    "prompt": "Upload and index TXT document data into vector search vault",
+    "expected_tools": ["ingest_document_to_vault"],
+    "category": "rag"
+  },
+
+  {
+    "id": "gold_053",
+    "tool_name": "execute_python_code",
+    "prompt": "Execute python code snippet to calculate prime numbers up to 1000",
+    "expected_tools": ["execute_python_code", "run_python_code"],
+    "category": "code"
+  },
+  {
+    "id": "gold_054",
+    "tool_name": "execute_python_code",
+    "prompt": "Run this Python script in a sandboxed subprocess and show stdout",
+    "expected_tools": ["execute_python_code", "run_python_code"],
+    "category": "code"
+  },
+  {
+    "id": "gold_055",
+    "tool_name": "execute_python_code",
+    "prompt": "Test Python code execution for parsing JSON payload",
+    "expected_tools": ["execute_python_code", "run_python_code"],
+    "category": "code"
+  },
+  {
+    "id": "gold_056",
+    "tool_name": "execute_python_code",
+    "prompt": "Run python code: import math; print(math.factorial(20))",
+    "expected_tools": ["execute_python_code", "run_python_code"],
+    "category": "code"
+  },
+
+  {
+    "id": "gold_057",
+    "tool_name": "analyze_csv_dataset",
+    "prompt": "Perform statistical profiling, PCA, and anomaly detection on dataset.csv",
+    "expected_tools": ["analyze_csv_dataset"],
+    "category": "data"
+  },
+  {
+    "id": "gold_058",
+    "tool_name": "analyze_csv_dataset",
+    "prompt": "Run exploratory data analysis EDA pipeline on sales_data.csv",
+    "expected_tools": ["analyze_csv_dataset"],
+    "category": "data"
+  },
+  {
+    "id": "gold_059",
+    "tool_name": "analyze_csv_dataset",
+    "prompt": "Analyze CSV file for missing values, IQR outliers, and KMeans clusters",
+    "expected_tools": ["analyze_csv_dataset"],
+    "category": "data"
+  },
+  {
+    "id": "gold_060",
+    "tool_name": "analyze_csv_dataset",
+    "prompt": "Fit predictive baseline Random Forest model on tabular CSV metrics",
+    "expected_tools": ["analyze_csv_dataset"],
+    "category": "data"
+  },
+
+  {
+    "id": "gold_065",
+    "tool_name": "post_to_instagram",
+    "prompt": "Generate a 1080x1080 graphic card and post to Instagram about AI news",
+    "expected_tools": ["post_to_instagram", "post_to_instagram_tool"],
+    "category": "social"
+  },
+  {
+    "id": "gold_066",
+    "tool_name": "post_to_instagram",
+    "prompt": "Create an Instagram image card with headline and published hashtags",
+    "expected_tools": ["post_to_instagram", "post_to_instagram_tool"],
+    "category": "social"
+  },
+  {
+    "id": "gold_067",
+    "tool_name": "post_to_instagram",
+    "prompt": "Publish AI news summary post card to Instagram account",
+    "expected_tools": ["post_to_instagram", "post_to_instagram_tool"],
+    "category": "social"
+  },
+  {
+    "id": "gold_068",
+    "tool_name": "post_to_instagram",
+    "prompt": "Render custom social media card image and trigger instagrapi upload",
+    "expected_tools": ["post_to_instagram", "post_to_instagram_tool"],
+    "category": "social"
+  }
+]

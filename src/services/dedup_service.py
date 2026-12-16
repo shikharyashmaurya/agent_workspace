@@ -157,7 +157,6 @@ class DeduplicationService:
                 return True, reason
         return False, None
 
-
     def record_post(self, topic: str, caption: str, post_id: Optional[str] = None) -> str:
         """Log a newly published Instagram post into history with vector embedding."""
         if not post_id:

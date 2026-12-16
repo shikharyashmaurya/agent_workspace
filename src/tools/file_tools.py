@@ -5,10 +5,10 @@ from . import base
 
 @tool
 def write_file(filename: str, content: str) -> str:
-    """Write text content to a file in the workspace directory.
+    """Write, create, save, output, or export text, JSON, Markdown, or data content to a file in workspace_files.
     
     Args:
-        filename: The name of the file (e.g., 'report.txt').
+        filename: The name of the file (e.g., 'report.txt', 'settings.json', 'summary.md').
         content: The text content to write.
         
     Returns:
@@ -26,10 +26,10 @@ def write_file(filename: str, content: str) -> str:
 
 @tool
 def read_file(filename: str) -> str:
-    """Read and return the content of a file in the workspace directory.
+    """Read, open, inspect, view, or display the text content of a file in workspace_files (e.g., txt, json, md, yaml).
     
     Args:
-        filename: The name of the file (e.g., 'report.txt').
+        filename: The name of the file (e.g., 'report.txt', 'schema.json').
         
     Returns:
         The contents of the file as a string or an error message.

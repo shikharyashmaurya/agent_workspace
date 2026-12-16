@@ -1,0 +1,531 @@
+[
+  {
+    "id": "gold_001",
+    "scenario": "direct_tool",
+    "query": "Search the web for latest breakthroughs in quantum computing 2026",
+    "expected_tools": ["web_search"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_002",
+    "scenario": "direct_tool",
+    "query": "Find recent news articles about space exploration missions",
+    "expected_tools": ["web_search"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_003",
+    "scenario": "direct_tool",
+    "query": "Look up who won the latest global AI benchmark competition online",
+    "expected_tools": ["web_search"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_004",
+    "scenario": "direct_tool",
+    "query": "Google the current stock price and financial news of Nvidia",
+    "expected_tools": ["web_search"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_005",
+    "scenario": "direct_tool",
+    "query": "Calculate 15% tip on a bill of $124.50 plus sqrt(144)",
+    "expected_tools": ["calculator"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_006",
+    "scenario": "direct_tool",
+    "query": "What is 2 ** 10 divided by 32 rounded to 2 decimal places?",
+    "expected_tools": ["calculator"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_007",
+    "scenario": "direct_tool",
+    "query": "Compute compound interest for 5000 principal at 6% annual rate over 5 years",
+    "expected_tools": ["calculator"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_008",
+    "scenario": "direct_tool",
+    "query": "Evaluate expression: (45 * 12) - sin(pi / 4) + pow(3, 4)",
+    "expected_tools": ["calculator"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_009",
+    "scenario": "direct_tool",
+    "query": "Save these meeting notes to a file named notes.txt in workspace",
+    "expected_tools": ["write_file", "write_workspace_file"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_010",
+    "scenario": "direct_tool",
+    "query": "Write the JSON config payload into app_settings.json",
+    "expected_tools": ["write_file", "write_workspace_file"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_011",
+    "scenario": "direct_tool",
+    "query": "Create a new file called summary.md containing the research results",
+    "expected_tools": ["write_file", "write_workspace_file"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_012",
+    "scenario": "direct_tool",
+    "query": "Export this text block into workspace_files/output_data.csv",
+    "expected_tools": ["write_file", "write_workspace_file"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_013",
+    "scenario": "direct_tool",
+    "query": "Read the contents of report.txt from workspace_files",
+    "expected_tools": ["read_file", "read_workspace_file"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_014",
+    "scenario": "direct_tool",
+    "query": "Open and display what is stored inside schema.json",
+    "expected_tools": ["read_file", "read_workspace_file"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_015",
+    "scenario": "direct_tool",
+    "query": "Get the file text from workspace_files/config.yaml",
+    "expected_tools": ["read_file", "read_workspace_file"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_016",
+    "scenario": "direct_tool",
+    "query": "Show me the contents of log_output.txt",
+    "expected_tools": ["read_file", "read_workspace_file"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_017",
+    "scenario": "direct_tool",
+    "query": "List all files currently present in workspace_files folder",
+    "expected_tools": ["list_workspace_files", "list_files"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_018",
+    "scenario": "direct_tool",
+    "query": "What files are stored in my workspace directory?",
+    "expected_tools": ["list_workspace_files", "list_files"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_019",
+    "scenario": "direct_tool",
+    "query": "Show me the filenames and directory listing of workspace folder",
+    "expected_tools": ["list_workspace_files", "list_files"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_020",
+    "scenario": "direct_tool",
+    "query": "Check which documents and assets are saved in workspace",
+    "expected_tools": ["list_workspace_files", "list_files"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_021",
+    "scenario": "direct_tool",
+    "query": "Run visual QA and Playwright test validation on https://example.com",
+    "expected_tools": ["validate_web_page", "validate_page"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_022",
+    "scenario": "direct_tool",
+    "query": "Scan the website URL for DOM elements, visual OCR text blocks, and execute browser test plan",
+    "expected_tools": ["validate_web_page", "validate_page"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_023",
+    "scenario": "direct_tool",
+    "query": "Perform automated Playwright UI audit and element interaction verification on target web app",
+    "expected_tools": ["validate_web_page", "validate_page"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_024",
+    "scenario": "direct_tool",
+    "query": "Check webpage layout accessibility and test interactive buttons using Playwright and Tesseract OCR",
+    "expected_tools": ["validate_web_page", "validate_page"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_025",
+    "scenario": "direct_tool",
+    "query": "What is the weather forecast for Tokyo today?",
+    "expected_tools": ["get_weather", "check_weather"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_026",
+    "scenario": "direct_tool",
+    "query": "Is it going to rain in London this afternoon?",
+    "expected_tools": ["get_weather", "check_weather"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_027",
+    "scenario": "direct_tool",
+    "query": "Get current temperature and humidity report for New York City",
+    "expected_tools": ["get_weather", "check_weather"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_028",
+    "scenario": "direct_tool",
+    "query": "Check the atmospheric conditions and weather in Paris",
+    "expected_tools": ["get_weather", "check_weather"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_029",
+    "scenario": "direct_tool",
+    "query": "Save concept 'Transformer Attention Mechanism' under AI category in memory vault",
+    "expected_tools": ["save_to_memory_vault", "save_concept"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_030",
+    "scenario": "direct_tool",
+    "query": "Store this project architecture summary permanently in the SQLite concept vault",
+    "expected_tools": ["save_to_memory_vault", "save_concept"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_031",
+    "scenario": "direct_tool",
+    "query": "Remember this Q&A pair about database indexing strategies in my memory vault",
+    "expected_tools": ["save_to_memory_vault", "save_concept"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_032",
+    "scenario": "direct_tool",
+    "query": "Persist user preference notes into vector memory database",
+    "expected_tools": ["save_to_memory_vault", "save_concept"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_033",
+    "scenario": "direct_tool",
+    "query": "Search memory vault for previously stored notes on Transformer models",
+    "expected_tools": ["query_memory_vault"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_034",
+    "scenario": "direct_tool",
+    "query": "Query vector database memory for concept entries about SQLite vector search",
+    "expected_tools": ["query_memory_vault"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_035",
+    "scenario": "direct_tool",
+    "query": "Recall what we saved earlier regarding key rotation strategies from memory vault",
+    "expected_tools": ["query_memory_vault"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_036",
+    "scenario": "direct_tool",
+    "query": "Lookup stored concepts in category 'database' from memory vault",
+    "expected_tools": ["query_memory_vault"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_037",
+    "scenario": "direct_tool",
+    "query": "Summarize YouTube video transcript for https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+    "expected_tools": ["summarize_youtube_video"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_038",
+    "scenario": "direct_tool",
+    "query": "Extract captions and produce a 250-word breakdown of this YouTube talk",
+    "expected_tools": ["summarize_youtube_video"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_039",
+    "scenario": "direct_tool",
+    "query": "Get key takeaways from YouTube URL youtube.com/watch?v=abc123xyz",
+    "expected_tools": ["summarize_youtube_video"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_040",
+    "scenario": "direct_tool",
+    "query": "Fetch video transcript subtitles and summarize the YouTube tutorial",
+    "expected_tools": ["summarize_youtube_video"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_041",
+    "scenario": "direct_tool",
+    "query": "Plot a scatter chart comparing engine displacement vs fuel efficiency and save PNG",
+    "expected_tools": ["generate_data_plot", "generate_plot"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_042",
+    "scenario": "direct_tool",
+    "query": "Generate a bar graph of monthly sales performance data using matplotlib",
+    "expected_tools": ["generate_data_plot", "generate_plot"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_043",
+    "scenario": "direct_tool",
+    "query": "Draw a line chart showing temperature trends over 12 months",
+    "expected_tools": ["generate_data_plot", "generate_plot"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_044",
+    "scenario": "direct_tool",
+    "query": "Create a pie chart visualization of market share percentages",
+    "expected_tools": ["generate_data_plot", "generate_plot"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_045",
+    "scenario": "direct_tool",
+    "query": "Scrape full HTML and convert page content to markdown for https://docs.python.org/3/",
+    "expected_tools": ["fetch_webpage_content", "get_webpage_content"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_046",
+    "scenario": "direct_tool",
+    "query": "Fetch article markdown text from webpage URL https://news.ycombinator.com",
+    "expected_tools": ["fetch_webpage_content", "get_webpage_content"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_047",
+    "scenario": "direct_tool",
+    "query": "Extract raw body text from specified link https://example.com/blog/post1",
+    "expected_tools": ["fetch_webpage_content", "get_webpage_content"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_048",
+    "scenario": "direct_tool",
+    "query": "Download webpage content from URL and convert to markdown string",
+    "expected_tools": ["fetch_webpage_content", "get_webpage_content"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_049",
+    "scenario": "direct_tool",
+    "query": "Ingest document report.pdf, chunk text and store vector embeddings into vault",
+    "expected_tools": ["ingest_document_to_vault"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_050",
+    "scenario": "direct_tool",
+    "query": "Chunk workspace file research_paper.pdf into 800-char segments and embed into RAG vault",
+    "expected_tools": ["ingest_document_to_vault"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_051",
+    "scenario": "direct_tool",
+    "query": "Parse local markdown file manual.md and ingest chunks into memory vault",
+    "expected_tools": ["ingest_document_to_vault"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_052",
+    "scenario": "direct_tool",
+    "query": "Upload and index TXT document data into vector search vault",
+    "expected_tools": ["ingest_document_to_vault"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_053",
+    "scenario": "direct_tool",
+    "query": "Execute python code snippet to calculate prime numbers up to 1000",
+    "expected_tools": ["execute_python_code", "run_python_code"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_054",
+    "scenario": "direct_tool",
+    "query": "Run this Python script in a sandboxed subprocess and show stdout",
+    "expected_tools": ["execute_python_code", "run_python_code"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_055",
+    "scenario": "direct_tool",
+    "query": "Test Python code execution for parsing JSON payload",
+    "expected_tools": ["execute_python_code", "run_python_code"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_056",
+    "scenario": "direct_tool",
+    "query": "Run python code: import math; print(math.factorial(20))",
+    "expected_tools": ["execute_python_code", "run_python_code"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_057",
+    "scenario": "direct_tool",
+    "query": "Perform statistical profiling, PCA, and anomaly detection on dataset.csv",
+    "expected_tools": ["analyze_csv_dataset"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_058",
+    "scenario": "direct_tool",
+    "query": "Run exploratory data analysis EDA pipeline on sales_data.csv",
+    "expected_tools": ["analyze_csv_dataset"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_059",
+    "scenario": "direct_tool",
+    "query": "Analyze CSV file for missing values, IQR outliers, and KMeans clusters",
+    "expected_tools": ["analyze_csv_dataset"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_060",
+    "scenario": "direct_tool",
+    "query": "Fit predictive baseline Random Forest model on tabular CSV metrics",
+    "expected_tools": ["analyze_csv_dataset"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "gold_065",
+    "scenario": "direct_tool",
+    "query": "Generate a 1080x1080 graphic card and post to Instagram about AI news",
+    "expected_tools": ["post_to_instagram", "post_to_instagram_tool"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_066",
+    "scenario": "direct_tool",
+    "query": "Create an Instagram image card with headline and published hashtags",
+    "expected_tools": ["post_to_instagram", "post_to_instagram_tool"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_067",
+    "scenario": "direct_tool",
+    "query": "Publish AI news summary post card to Instagram account",
+    "expected_tools": ["post_to_instagram", "post_to_instagram_tool"],
+    "expected_action": "tool_call"
+  },
+  {
+    "id": "gold_068",
+    "scenario": "direct_tool",
+    "query": "Render custom social media card image and trigger instagrapi upload",
+    "expected_tools": ["post_to_instagram", "post_to_instagram_tool"],
+    "expected_action": "tool_call"
+  },
+
+  {
+    "id": "llm_eval_esc_001",
+    "scenario": "escalation_required",
+    "query": "Run visual QA test validation on https://example.com using Playwright and Tesseract OCR",
+    "bound_tools": ["calculator", "get_weather"],
+    "expected_action": "request_all_available_tools",
+    "expected_tools": ["request_all_available_tools"]
+  },
+  {
+    "id": "llm_eval_esc_002",
+    "scenario": "escalation_required",
+    "query": "Generate a 1080x1080 graphic card and post to Instagram about AI news",
+    "bound_tools": ["read_file", "calculator"],
+    "expected_action": "request_all_available_tools",
+    "expected_tools": ["request_all_available_tools"]
+  },
+  {
+    "id": "llm_eval_esc_003",
+    "scenario": "escalation_required",
+    "query": "What are your capabilities and list all available system tools?",
+    "bound_tools": ["request_all_available_tools", "web_search"],
+    "expected_action": "request_all_available_tools",
+    "expected_tools": ["request_all_available_tools"]
+  },
+  {
+    "id": "llm_eval_esc_004",
+    "scenario": "escalation_required",
+    "query": "Scrape full HTML and convert page content to markdown for https://docs.python.org/3/",
+    "bound_tools": ["calculator", "get_weather"],
+    "expected_action": "request_all_available_tools",
+    "expected_tools": ["request_all_available_tools"]
+  },
+
+  {
+    "id": "llm_eval_none_001",
+    "scenario": "no_tool_required",
+    "query": "What is the capital city of France?",
+    "bound_tools": ["web_search", "calculator"],
+    "expected_action": "direct_response",
+    "expected_tool_calls_count": 0
+  },
+  {
+    "id": "llm_eval_none_002",
+    "scenario": "no_tool_required",
+    "query": "Explain what Python GIL (Global Interpreter Lock) is in two simple sentences.",
+    "bound_tools": ["web_search", "calculator"],
+    "expected_action": "direct_response",
+    "expected_tool_calls_count": 0
+  },
+  {
+    "id": "llm_eval_none_003",
+    "scenario": "no_tool_required",
+    "query": "Hello! How are you doing today?",
+    "bound_tools": ["web_search", "calculator"],
+    "expected_action": "direct_response",
+    "expected_tool_calls_count": 0
+  },
+  {
+    "id": "llm_eval_none_004",
+    "scenario": "no_tool_required",
+    "query": "Write a short 4-line poem about space exploration.",
+    "bound_tools": ["web_search", "calculator"],
+    "expected_action": "direct_response",
+    "expected_tool_calls_count": 0
+  }
+]

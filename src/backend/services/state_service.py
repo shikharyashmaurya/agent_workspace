@@ -67,13 +67,13 @@ def list_all_threads() -> list:
     if not cursor.fetchone():
         conn.close()
         return []
-    cursor.execute("SELECT thread_id, MAX(checkpoint_id) as max_cp FROM checkpoints GROUP BY thread_id ORDER BY max_cp DESC")
+    cursor.execute("SELECT thread_id, MAX(rowid) as max_cp FROM checkpoints GROUP BY thread_id ORDER BY max_cp DESC")
     threads = [row[0] for row in cursor.fetchall()]
     conn.close()
     return threads
 
 def get_all_threads_metadata() -> list:
-    """Query SQLite database checkpointer for threads with max checkpoint_id ordered by recency."""
+    """Query SQLite database checkpointer for threads with max rowid ordered by recency."""
     if not os.path.exists(DB_PATH):
         return []
     conn = get_db_connection()
@@ -82,7 +82,7 @@ def get_all_threads_metadata() -> list:
     if not cursor.fetchone():
         conn.close()
         return []
-    cursor.execute("SELECT thread_id, MAX(checkpoint_id) as max_cp FROM checkpoints GROUP BY thread_id ORDER BY max_cp DESC")
+    cursor.execute("SELECT thread_id, MAX(rowid) as max_cp FROM checkpoints GROUP BY thread_id ORDER BY max_cp DESC")
     rows = cursor.fetchall()
     conn.close()
     return rows

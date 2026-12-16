@@ -69,12 +69,16 @@ async def get_thread_messages(thread_id: str):
     try:
         config = {"configurable": {"thread_id": thread_id}}
         state = await agent_app.aget_state(config)
-        raw_messages = state.values.get("messages", []) if state.values else []
+        raw_messages = state.values.get("messages", []) if (state and state.values) else []
+        state_tool_history = state.values.get("tool_history", []) if (state and state.values) else []
         
         parsed_history = []
         snapshots = []
-        async for snapshot in agent_app.aget_state_history(config):
-            snapshots.append(snapshot)
+        try:
+            async for snapshot in agent_app.aget_state_history(config):
+                snapshots.append(snapshot)
+        except Exception as snap_err:
+            logger.warning(f"Failed to fetch state history snapshots for thread {thread_id}: {snap_err}")
             
         for i, msg in enumerate(raw_messages):
             if isinstance(msg, SystemMessage):
@@ -92,16 +96,29 @@ async def get_thread_messages(thread_id: str):
                 
                 if i > 0:
                     preceding_msg = raw_messages[i-1]
+                    preceding_id = getattr(preceding_msg, "id", None) if not isinstance(preceding_msg, dict) else preceding_msg.get("id")
+                    msg_id = getattr(msg, "id", None) if not isinstance(msg, dict) else msg.get("id")
+                    
                     for snap in snapshots:
-                        snap_msgs = snap.values.get("messages", []) if snap.values else []
-                        has_preceding = any(m.id == preceding_msg.id for m in snap_msgs)
-                        has_current = any(m.id == msg.id for m in snap_msgs)
+                        snap_msgs = snap.values.get("messages", []) if (snap and snap.values) else []
+                        has_preceding = False
+                        has_current = False
                         
+                        for m in snap_msgs:
+                            m_id = getattr(m, "id", None) if not isinstance(m, dict) else m.get("id")
+                            if preceding_id and m_id == preceding_id:
+                                has_preceding = True
+                            if msg_id and m_id == msg_id:
+                                has_current = True
+                                
                         if has_preceding and not has_current:
-                            snap_tool_hist = snap.values.get("tool_history", []) if snap.values else []
+                            snap_tool_hist = snap.values.get("tool_history", []) if (snap and snap.values) else []
                             if len(snap_tool_hist) > len(best_tool_history):
                                 best_tool_history = snap_tool_hist
-                                
+
+                if not best_tool_history and state_tool_history:
+                    best_tool_history = state_tool_history
+                    
                 current_assistant_msg_for_tools = None
                 for t_msg in best_tool_history:
                     if isinstance(t_msg, AIMessage):
@@ -120,21 +137,23 @@ async def get_thread_messages(thread_id: str):
                     elif isinstance(t_msg, ToolMessage):
                         if current_assistant_msg_for_tools and "tool_calls" in current_assistant_msg_for_tools:
                             for tc in current_assistant_msg_for_tools["tool_calls"]:
-                                if tc.get("id") == t_msg.tool_call_id or tc.get("name") == t_msg.name:
-                                    tc["output"] = extract_text_from_content(t_msg.content)
+                                t_call_id = getattr(t_msg, "tool_call_id", None) or (t_msg.get("tool_call_id") if isinstance(t_msg, dict) else None)
+                                t_name = getattr(t_msg, "name", None) or (t_msg.get("name") if isinstance(t_msg, dict) else None)
+                                if tc.get("id") == t_call_id or tc.get("name") == t_name:
+                                    tc["output"] = extract_text_from_content(getattr(t_msg, "content", ""))
                                     break
                                     
                 parsed_history.append({
                     "role": "assistant",
-                    "content": extract_text_from_content(msg.content),
+                    "content": extract_text_from_content(msg.content if hasattr(msg, "content") else ""),
                     "tool_calls": tool_calls_parsed
                 })
                 
         is_interrupted = False
         pending_tool_calls = []
-        if state.next == ("tools",):
+        if state and state.next == ("tools",):
             is_interrupted = True
-            tool_history = state.values.get("tool_history", [])
+            tool_history = state.values.get("tool_history", []) if state.values else []
             if tool_history and hasattr(tool_history[-1], "tool_calls"):
                 pending_tool_calls = tool_history[-1].tool_calls
                 
@@ -145,4 +164,9 @@ async def get_thread_messages(thread_id: str):
         }
     except Exception as e:
         logger.exception(f"Error fetching messages for thread {thread_id}")
-        raise HTTPException(status_code=500, detail=str(e))
+        return {
+            "messages": [],
+            "is_interrupted": False,
+            "pending_tool_calls": [],
+            "error": str(e)
+        }

@@ -1,7 +1,8 @@
 import os
 import sys
+import hashlib
 from datetime import datetime
-from typing import Annotated, TypedDict, List, Any, Optional
+from typing import Annotated, TypedDict, List, Any, Optional, Dict
 from langgraph.graph import StateGraph, START, END
 from langgraph.graph.message import add_messages
 from langchain_core.messages import BaseMessage, SystemMessage, HumanMessage, ToolMessage, AIMessage
@@ -31,6 +32,8 @@ RISKY_TOOLS = {
     "write_file": "approval_required",
     "run_python_code": "approval_required",
     "execute_python_code": "approval_required",
+    "validate_page": "approval_optional",
+    "validate_web_page": "approval_optional",
     "generate_plot": "approval_optional",
     "generate_data_plot": "approval_optional",
 }
@@ -87,6 +90,7 @@ def request_all_available_tools(confirm: bool = True) -> str:
         "- write_file: Write text content to a file in workspace_files.\n"
         "- read_file: Read text content of a file in workspace_files.\n"
         "- list_workspace_files: List all files currently in workspace_files.\n"
+        "- validate_web_page: Automated visual & functional web page QA validator using Playwright & OCR.\n"
         "- get_weather: Fetch real-time weather forecasts for any city.\n"
         "- save_to_memory_vault: Save concepts, summaries, or Q&As to the persistent database memory vault.\n"
         "- query_memory_vault: Query the SQLite concept memory vault for semantically relevant entries.\n"
@@ -102,37 +106,61 @@ def request_all_available_tools(confirm: bool = True) -> str:
 # Dynamic MCP tools listing (can be set from backend at runtime)
 active_mcp_tools = []
 
+# Global cache for pre-computed unit-normalized tool embeddings: tool_hash -> np.ndarray (shape: (384,))
+_TOOL_EMBEDDING_CACHE: Dict[str, Any] = {}
+
+def _build_tool_representation(tool: Any) -> str:
+    """Constructs a rich text payload for vector embedding representing a tool."""
+    name = getattr(tool, "name", "")
+    description = getattr(tool, "description", "").strip()
+    args_str = ""
+    if hasattr(tool, "args") and isinstance(tool.args, dict):
+        arg_names = list(tool.args.keys())
+        if arg_names:
+            args_str = f"\nParameters: {', '.join(arg_names)}"
+    return f"Tool Name: {name}\nDescription: {description}{args_str}".strip()
+
+def _get_tool_hash(tool: Any) -> str:
+    """Computes an MD5 signature hash for a tool based on its rich representation signature."""
+    sig = _build_tool_representation(tool)
+    return hashlib.md5(sig.encode("utf-8")).hexdigest()
+
+def warmup_tool_embedding_cache(tools: Optional[List] = None) -> int:
+    """Pre-computes and caches unit-normalized vector embeddings for all active or provided tools."""
+    global _TOOL_EMBEDDING_CACHE
+    import numpy as np
+
+    tools_to_warm = tools if tools is not None else get_current_tools()
+
+    tools_module = sys.modules.get("tools")
+    if tools_module and hasattr(tools_module, "get_embedding_model"):
+        get_embedding_model_func = getattr(tools_module, "get_embedding_model")
+    else:
+        from tools import get_embedding_model
+        get_embedding_model_func = get_embedding_model
+
+    try:
+        model = get_embedding_model_func()
+    except Exception as e:
+        logger.error(f"Failed to load embedding model during warmup: {e}")
+        return 0
+
+    cached_count = 0
+    for t in tools_to_warm:
+        h = _get_tool_hash(t)
+        if h not in _TOOL_EMBEDDING_CACHE:
+            tool_text = _build_tool_representation(t)
+            raw_emb = np.array(model.encode(tool_text, show_progress_bar=False), dtype=np.float32)
+            norm = np.linalg.norm(raw_emb)
+            _TOOL_EMBEDDING_CACHE[h] = raw_emb / norm if norm > 0 else raw_emb
+            cached_count += 1
+
+    logger.info(f"Tool embedding cache warmup completed. Warmed {cached_count} tools (Total cached: {len(_TOOL_EMBEDDING_CACHE)}).")
+    return cached_count
+
 def get_current_tools() -> List:
     """Returns the list of active tools, defaulting to local ALL_TOOLS if no MCP tools are set."""
     return active_mcp_tools if active_mcp_tools else ALL_TOOLS
-
-# Global vector embedding cache for instant tool similarity lookups in RAM
-_TOOL_VEC_CACHE = {}
-
-def preload_tool_embeddings():
-    """Pre-loads sentence-transformers model into RAM and pre-calculates vector embeddings for all system tools."""
-    import numpy as np
-    try:
-        tools_module = sys.modules.get("tools")
-        if tools_module and hasattr(tools_module, "get_embedding_model"):
-            get_embedding_model_func = getattr(tools_module, "get_embedding_model")
-        else:
-            from tools import get_embedding_model
-            get_embedding_model_func = get_embedding_model
-            
-        model = get_embedding_model_func()
-        tools = get_current_tools()
-        for t in tools:
-            name = getattr(t, "name", "")
-            description = getattr(t, "description", "")
-            if name and name not in _TOOL_VEC_CACHE:
-                tool_text = f"Tool Name: {name}\nDescription: {description}"
-                tool_emb = np.array(model.encode(tool_text, show_progress_bar=False))
-                tool_norm = float(np.linalg.norm(tool_emb))
-                _TOOL_VEC_CACHE[name] = (tool_emb, tool_norm)
-        logger.info(f"Pre-calculated and cached vector embeddings for {len(_TOOL_VEC_CACHE)} tools in RAM.")
-    except Exception as e:
-        logger.warning(f"Tool vector embedding preload notice: {e}")
 
 def get_relevant_tools(query: str, history: List[BaseMessage] = None) -> List:
     """Selects the top two tools dynamically based on semantic search using query and tools with local vector embeddings."""
@@ -145,94 +173,49 @@ def get_relevant_tools(query: str, history: List[BaseMessage] = None) -> List:
             if hasattr(msg, "content") and msg.content:
                 combined_text += " " + str(msg.content)
 
-    # --- PREVIOUS KEYWORD SEARCHING IMPLEMENTATION (COMMENTED OUT) ---
-    # tool_map = {t.name: t for t in current_tools}
-    # q = combined_text.lower()
-    # scores = {}
-    # # Support both old tool names and new tool names (for MCP)
-    # scores["search_web"] = scores["web_search"] = sum(q.count(kw) for kw in ["search", "google", "web", "find out", "news", "current", "latest", "recent", "who is", "what is", "lookup", "info", "find"])
-    # scores["calculate"] = scores["calculator"] = sum(q.count(kw) for kw in ["calc", "calculate", "math", "add", "subtract", "divide", "multiply", "sqrt", "sin", "cos", "log", "equation", "sum", "average", "result", "+", "-", "*", "/", "^"])
-    # scores["write_workspace_file"] = scores["write_file"] = sum(q.count(kw) for kw in ["write", "create file", "output file", "write_file", "save to file", "save file"])
-    # scores["read_workspace_file"] = scores["read_file"] = sum(q.count(kw) for kw in ["read", "view file", "show file", "cat file", "open file", "contents of", "read_file"])
-    # scores["list_files"] = scores["list_workspace_files"] = sum(q.count(kw) for kw in ["list files", "show files", "workspace files", "dir", "ls", "what files"])
-    # scores["validate_page"] = scores["validate_web_page"] = sum(q.count(kw) for kw in ["validate", "test page", "screenshot", "scrape elements", "ocr", "validate_web_page", "check website", "playwright"])
-    # scores["check_weather"] = scores["get_weather"] = sum(q.count(kw) for kw in ["weather", "temperature", "forecast", "rain", "wind", "humidity", "hot", "cold", "climate"])
-    # scores["save_concept"] = scores["save_to_memory_vault"] = sum(q.count(kw) for kw in ["save to memory", "save to vault", "remember", "store in memory", "memorize", "save concept", "store", "save"])
-    # scores["query_vault"] = scores["query_memory_vault"] = sum(q.count(kw) for kw in ["memory", "vault", "recall", "what did i say", "retrieve", "saved", "concept", "retrieve"])
-    # scores["summarize_youtube"] = scores["summarize_youtube_video"] = sum(q.count(kw) for kw in ["youtube", "video", "yt", "summarize video", "transcript"])
-    # scores["generate_plot"] = scores["generate_data_plot"] = sum(q.count(kw) for kw in ["plot", "chart", "graph", "matplotlib", "visualize data", "bar chart", "line plot", "draw data"])
-    # scores["get_webpage_content"] = scores["fetch_webpage_content"] = sum(q.count(kw) for kw in ["fetch webpage", "scrape webpage", "read url", "url content", "fetch url", "page content", "http", "https", "url", "website"])
-    # scores["ingest_document"] = scores["ingest_document_to_vault"] = sum(q.count(kw) for kw in ["ingest", "rag", "pdf", "load document", "add document"])
-    # scores["run_python_code"] = scores["execute_python_code"] = sum(q.count(kw) for kw in ["python", "run code", "execute python", "eval python", "script", "code", "run it", "execute"])
-    # scores["analyze_csv_dataset"] = sum(q.count(kw) for kw in ["csv", "dataset", "dataframe", "pca", "outlier", "correlation", "profile dataset", "analyze csv", "statistics", "describe data", "descriptive stats", "anomaly"])
-    # scores["post_to_instagram"] = scores["post_to_instagram_tool"] = sum(q.count(kw) for kw in ["instagram", "insta", "ig", "post to instagram", "share to instagram", "publish to instagram"])
-    # for name in tool_map:
-    #     if name.lower() in q:
-    #         scores[name] = scores.get(name, 0) + 10
-    # matched_names = [name for name, score in scores.items() if name in tool_map and score > 0]
-    # matched_names.sort(key=lambda name: scores[name], reverse=True)
-    # matched_tools = []
-    # for name in matched_names:
-    #     t = tool_map[name]
-    #     if t not in matched_tools:
-    #         matched_tools.append(t)
-    # defaults = []
-    # for d_name in ["search_web", "web_search"]:
-    #     if d_name in tool_map:
-    #         defaults.append(tool_map[d_name])
-    #         break
-    # for d_name in ["calculate", "calculator"]:
-    #     if d_name in tool_map:
-    #         defaults.append(tool_map[d_name])
-    #         break
-    # for d in defaults:
-    #     if len(matched_tools) >= 2:
-    #         break
-    #     if d not in matched_tools:
-    #         matched_tools.append(d)
-
-    # --- SEMANTIC SEARCHING IMPLEMENTATION WITH EAGER EMBEDDING CACHING ---
     import numpy as np
-
-    tools_module = sys.modules.get("tools")
-    if tools_module and hasattr(tools_module, "get_embedding_model"):
-        get_embedding_model_func = getattr(tools_module, "get_embedding_model")
-    else:
-        from tools import get_embedding_model
-        get_embedding_model_func = get_embedding_model
 
     candidate_tools = [t for t in current_tools if getattr(t, "name", "") != "request_all_available_tools"]
     if not candidate_tools:
         candidate_tools = list(current_tools)
 
     try:
+        tools_module = sys.modules.get("tools")
+        if tools_module and hasattr(tools_module, "get_embedding_model"):
+            get_embedding_model_func = getattr(tools_module, "get_embedding_model")
+        else:
+            from tools import get_embedding_model
+            get_embedding_model_func = get_embedding_model
+
         model = get_embedding_model_func()
-        query_emb = np.array(model.encode(combined_text, show_progress_bar=False))
-        query_norm = np.linalg.norm(query_emb)
 
-        tool_scores = []
+        # Build candidate matrix & retrieve cached normalized vectors
+        tool_matrix_list = []
+        valid_candidates = []
         for t in candidate_tools:
-            name = getattr(t, "name", "")
-            description = getattr(t, "description", "")
-            
-            # Retrieve cached tool embedding or compute once
-            if name not in _TOOL_VEC_CACHE:
-                tool_text = f"Tool Name: {name}\nDescription: {description}"
-                tool_emb = np.array(model.encode(tool_text, show_progress_bar=False))
-                tool_norm = float(np.linalg.norm(tool_emb))
-                _TOOL_VEC_CACHE[name] = (tool_emb, tool_norm)
-            else:
-                tool_emb, tool_norm = _TOOL_VEC_CACHE[name]
+            h = _get_tool_hash(t)
+            if h not in _TOOL_EMBEDDING_CACHE:
+                tool_text = _build_tool_representation(t)
+                raw_emb = np.array(model.encode(tool_text, show_progress_bar=False), dtype=np.float32)
+                norm = np.linalg.norm(raw_emb)
+                _TOOL_EMBEDDING_CACHE[h] = raw_emb / norm if norm > 0 else raw_emb
+            tool_matrix_list.append(_TOOL_EMBEDDING_CACHE[h])
+            valid_candidates.append(t)
 
-            if query_norm > 0 and tool_norm > 0:
-                similarity = float(np.dot(query_emb, tool_emb) / (query_norm * tool_norm))
-            else:
-                similarity = 0.0
+        if tool_matrix_list:
+            tool_matrix = np.vstack(tool_matrix_list)  # Shape: (N, 384)
+            query_raw = np.array(model.encode(combined_text, show_progress_bar=False), dtype=np.float32)
+            query_norm_val = np.linalg.norm(query_raw)
+            query_norm = query_raw / query_norm_val if query_norm_val > 0 else query_raw
 
-            tool_scores.append((t, similarity))
+            # Vectorized dot product cosine similarity: Shape (N,)
+            scores = np.dot(tool_matrix, query_norm)
+            tool_scores = list(zip(valid_candidates, scores))
+            tool_scores.sort(key=lambda item: item[1], reverse=True)
+            matched_tools = [t for t, sim in tool_scores]
+        else:
+            matched_tools = list(candidate_tools)
 
-        tool_scores.sort(key=lambda item: item[1], reverse=True)
-        matched_tools = [t for t, sim in tool_scores]
     except Exception as e:
         logger.error(f"Semantic tool extraction error: {e}")
         matched_tools = list(candidate_tools)
@@ -242,7 +225,7 @@ def get_relevant_tools(query: str, history: List[BaseMessage] = None) -> List:
         "show tools", "feature", "features", "action", "actions", "available tools",
         "what you can do", "what can this agent", "what actions"
     ]
-    q_lower = combined_text.lower()
+    q_lower = query.lower()
     is_capability_query = any(kw in q_lower for kw in capability_keywords) or ("tool" in q_lower and ("list" in q_lower or "show" in q_lower or "all" in q_lower or "what" in q_lower))
     if is_capability_query:
         logger.info("Capability/tool query detected. Prioritizing request_all_available_tools.")
@@ -271,29 +254,38 @@ async def call_researcher(state: AgentState, config: RunnableConfig = None):
             user_query = msg.content
             break
             
-    # Determine tools to bind (Token-saving 2-tool dynamic selection)
+    # Determine tools to bind
     if state.get("all_tools_requested"):
-        logger.info("Binding all available tools as requested by agent escalation.")
-        active_tools = list(get_current_tools())
-        if request_all_available_tools not in active_tools:
-            active_tools.append(request_all_available_tools)
+        logger.info("Binding all available tools as requested by agent.")
+        active_tools = get_current_tools() + [request_all_available_tools]
     else:
         top_tools = get_relevant_tools(user_query, messages)
-        active_tools = list(top_tools)
-        if request_all_available_tools not in active_tools:
-            active_tools.append(request_all_available_tools)
-        logger.info(f"Dynamically selected 2 tools for token optimization: {[t.name for t in top_tools]}")
+        logger.info(f"Dynamically selected tools: {[t.name for t in top_tools]}")
+        active_tools = top_tools + [request_all_available_tools]
         
-    # Dynamically build system prompt based on active/bound tools and current date/time
+    # Dynamically build system prompt based on active/bound tools
     active_tool_names = [t.name for t in active_tools]
-    current_time_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S (%A)")
-    prompt_content = (
-        f"Current Date and Time: {current_time_str}\n\n"
-        f"IMPORTANT: The tools available to you for this turn are: {active_tool_names}. "
-        f"DO NOT attempt to invoke any tool that is not in this list. "
-        f"If you need a tool that is not available, call 'request_all_available_tools' to enable all system tools.\n\n"
-        + RESEARCHER_BASE_PROMPT
-    )
+    now_str = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+
+    # Build System Tool Index (all tools + short ~15-word description)
+    all_system_tools = get_current_tools()
+    tool_index_lines = []
+    for t in all_system_tools:
+        name = getattr(t, "name", "")
+        if name == "request_all_available_tools":
+            continue
+        desc = getattr(t, "description", "").strip().replace("\n", " ")
+        words = desc.split()
+        short_desc = " ".join(words[:15]) + ("..." if len(words) > 15 else "")
+        tool_index_lines.append(f"- {name}: {short_desc}")
+    tool_index_str = "\n".join(tool_index_lines)
+
+    bound_tools_str = ", ".join(active_tool_names)
+
+    prompt_content = f"Current Date and Time: {now_str}. Keep this timestamp in mind for time-sensitive queries, latest news, and tool calls.\n\n"
+    prompt_content += RESEARCHER_BASE_PROMPT
+    prompt_content += f"\nSystem Tool Index (All Available System Tools):\n{tool_index_str}\n\n"
+    prompt_content += f"Currently Bound Active Tools (Full Schema Execution Access): [{bound_tools_str}]\n"
     
     # Check if analyze_csv_dataset is bound
     if any("analyze_csv_dataset" in name for name in active_tool_names):

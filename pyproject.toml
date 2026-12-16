@@ -11,7 +11,8 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "unified-agentic-workspace"
 version = "1.0.0"
-description = "Asynchronous LangGraph lightweight agentic workspace"
+description = "Asynchronous LangGraph workspace with visual QA automation and stateful CSV pipelines"
+readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [

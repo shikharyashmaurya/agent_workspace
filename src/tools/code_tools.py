@@ -8,11 +8,11 @@ from . import base
 
 @tool
 def execute_python_code(code: str) -> str:
-    """Execute a Python code snippet safely in a subprocess using the local virtual environment's Python,
+    """Execute, run, or evaluate a Python code snippet, script, or program safely in a sandboxed subprocess using local Python,
     capturing and returning stdout and stderr.
     
     Args:
-        code: The Python code snippet string to run.
+        code: The Python code snippet or script string to run (e.g. 'import math; print(...)').
         
     Returns:
         The stdout/stderr output of the execution, or error details.

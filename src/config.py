@@ -1,6 +1,5 @@
 import os
 import logging
-from datetime import datetime
 from dotenv import load_dotenv
 
 # Load variables from .env
@@ -93,10 +92,11 @@ Your goal is to answer the user's query directly and concisely once you have gat
 Rules for Tool Usage:
 1. ONLY call tools when external/real-time data, files, math, or sandbox execution is strictly required. Otherwise, answer directly.
 2. Once a tool returns the required data (such as a YouTube video transcript/summary or search results), DO NOT call any more tools. Write your final answer to the user immediately.
-3. Do NOT call 'request_all_available_tools' unless the initial tools are genuinely missing a required capability OR the user explicitly asks what your capabilities, tools, or features are.
+3. If your currently bound tools are missing a capability required to fulfill the user request, but you see an appropriate tool in the System Tool Index, you MUST call 'request_all_available_tools' first to bind all system tools and inspect its complete parameter schema before calling it. Do NOT attempt to invoke an unbound tool blindly without knowing its full schema.
 4. If the user asks about your capabilities, what tools you have, or what you can do, you MUST call 'request_all_available_tools' first to inspect all system tools before listing them to the user.
 5. Do NOT call tools in an endless loop.
 """
+
 
 CSV_ANALYSIS_INSTRUCTIONS = """
 CRITICAL INSTRUCTIONS FOR CSV DATA ANALYSIS:
@@ -123,11 +123,7 @@ Response Formatting:
 - Do not mention inner agent mechanics or tool details in your final text.
 """
 
-def get_current_datetime_str() -> str:
-    """Return formatted current system date and time."""
-    return datetime.now().strftime("%Y-%m-%d %H:%M:%S (%A)")
-
-RESEARCHER_SYSTEM_PROMPT = f"Current Date and Time: {get_current_datetime_str()}\n\n" + RESEARCHER_BASE_PROMPT + CSV_ANALYSIS_INSTRUCTIONS + MEMORY_VAULT_INSTRUCTIONS + RESEARCHER_RESPONSE_FORMAT
+RESEARCHER_SYSTEM_PROMPT = RESEARCHER_BASE_PROMPT + CSV_ANALYSIS_INSTRUCTIONS + MEMORY_VAULT_INSTRUCTIONS + RESEARCHER_RESPONSE_FORMAT
 
 # Kept for backward compatibility but unused in single-agent flow
 WRITER_SYSTEM_PROMPT = ""

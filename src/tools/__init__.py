@@ -61,6 +61,11 @@ from .code_tools import (
     execute_python_code,
 )
 
+from .validation_tools import (
+    validate_web_page,
+    VALIDATOR_AVAILABLE,
+)
+
 from .data_tools import (
     analyze_csv_dataset,
 )
@@ -76,6 +81,7 @@ ALL_TOOLS = [
     write_file,
     read_file,
     list_workspace_files,
+    validate_web_page,
     get_weather,
     save_to_memory_vault,
     query_memory_vault,

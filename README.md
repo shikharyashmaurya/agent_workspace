@@ -1,19 +1,23 @@
-# Unified Agentic Workspace
+# Unified Agentic Workspace & Analytics Engine
 
-An asynchronous LangGraph-based agentic workspace featuring a FastAPI backend, MCP tool server, Streamlit UI, multi-provider LLM key rotation, RAG memory vault, CSV analytics pipeline, and automated evaluations.
+An asynchronous LangGraph-based agentic workspace featuring a decoupled **FastAPI backend** and **Streamlit web UI**, **FastMCP** tool server, automated **Playwright + OCR visual web QA validation**, a stateful **CSV profiling & analytics engine**, local **SQLite vector RAG memory vault**, and **multi-provider API key rotation**.
 
-## Project Structure
+## Features
 
-- `src/agents.py` — LangGraph agent orchestration and tool routing
-- `src/key_manager.py` — Multi-provider API key rotation (Gemini, Groq, OpenAI, Anthropic, HuggingFace)
-- `src/mcp_server.py` — FastMCP server exposing workspace tools
-- `src/tools/` — Modular agent tools (web search, math, files, weather, memory vault, YouTube, plotting, RAG, Python execution, CSV analysis, Instagram)
-- `src/csv_analyst/` — Automated CSV profiling, statistics, PCA, and anomaly detection pipeline
-- `src/backend/` — FastAPI server
-- `src/ui/` — Streamlit web interface
-- `src/services/` — Background scheduler and deduplication services
-- `tests/evals/` — DeepEval evaluation suite
-- `run.py` — Unified launcher for backend + Streamlit UI (and `--eval` runner)
+- **Asynchronous LangGraph Workflows**: Orchestrates tool-calling loops, dynamic semantic tool routing (`warmup_tool_embedding_cache` + vectorized cosine similarity + `System Tool Index`), and human-in-the-loop (HITL) approvals via `AsyncSqliteSaver`.
+- **Multi-Provider API Key Rotation**: Rotates across Groq, Gemini, OpenAI, Anthropic, and HuggingFace keys with automatic rate-limit cooldown and failover.
+- **Decoupled Backend & Frontend**: FastAPI server exposing REST + SSE streaming endpoints paired with a Streamlit dashboard, plus an interactive terminal CLI (`src/main.py`).
+- **Playwright + OCR Visual Web Validator (`src/validator/`)**: Extracts DOM elements and OCR text blocks, builds deterministic Playwright QA test plans, and executes them headlessly.
+- **Stateful CSV Analytics Engine (`src/csv_analyst/`)**: Automated profiling, outlier detection (IQR), PCA, KMeans/Isolation Forest anomaly detection, and plots.
+- **Local Vector RAG Memory Vault**: Semantic memory storage and document ingestion (`PDF`/`TXT`/`MD`) backed by `sqlite-vec` and `all-MiniLM-L6-v2`.
+- **Scheduled Webhooks & Tools**: Web search, webpage fetching, Python sandbox execution, math evaluation, weather, YouTube transcript summarization, plotting, and Instagram publishing.
+
+## Prerequisites
+
+- **Python**: 3.10+
+- **Tesseract OCR** (optional, required for visual OCR in `validate_web_page`):
+  - Linux: `sudo apt-get install tesseract-ocr` / `sudo dnf install tesseract`
+  - macOS: `brew install tesseract`
 
 ## Setup
 
@@ -26,6 +30,7 @@ An asynchronous LangGraph-based agentic workspace featuring a FastAPI backend, M
 2. **Install dependencies:**
    ```bash
    pip install -r requirements.txt
+   playwright install chromium
    ```
 
 3. **Configure environment variables:**
@@ -36,23 +41,32 @@ An asynchronous LangGraph-based agentic workspace featuring a FastAPI backend, M
 
 ## Running the Application
 
+### Option A: Unified Launcher (Backend + UI)
 Start both the FastAPI backend (`http://127.0.0.1:8000`) and Streamlit UI (`http://127.0.0.1:8501`):
-
 ```bash
 python run.py
 ```
 
-### Running with Docker
-
+### Option B: Docker
 ```bash
 docker compose up --build
+```
+
+### Option C: Terminal CLI
+```bash
+python src/main.py
 ```
 
 ## Testing & Evaluations
 
 Run unit tests:
 ```bash
-PYTHONPATH=src python -m unittest src/test_app.py
+PYTHONPATH=src python -m unittest test_app -v
+```
+
+Run semantic tool routing benchmark:
+```bash
+pytest tests/test_semantic_tool_benchmark.py -v
 ```
 
 Run the DeepEval suite:

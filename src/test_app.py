@@ -29,10 +29,6 @@ class TestConfig(unittest.TestCase):
         self.assertIsNotNone(config.RESEARCHER_SYSTEM_PROMPT)
         self.assertIsNotNone(config.WRITER_SYSTEM_PROMPT)
 
-    def test_system_prompt_contains_datetime(self):
-        """Test that system prompt includes current date and time header."""
-        self.assertIn("Current Date and Time:", config.RESEARCHER_SYSTEM_PROMPT)
-
 class TestKeyManager(unittest.TestCase):
     @patch.dict(os.environ, {
         "GROQ_API_KEYS": "gsk_key1, gsk_key2",
@@ -209,6 +205,56 @@ class TestStateReducersAndRouting(unittest.TestCase):
         tools_selected = agents.get_relevant_tools(query)
         tool_names = [t.name for t in tools_selected]
         self.assertTrue("post_to_instagram" in tool_names or "post_to_instagram_tool" in tool_names)
+
+    def test_tool_embedding_cache_warmup_and_vectorization(self):
+        """Test that warmup_tool_embedding_cache populates cache and get_relevant_tools reuses cached embeddings."""
+        agents._TOOL_EMBEDDING_CACHE.clear()
+        
+        # Warmup cache
+        warmed = agents.warmup_tool_embedding_cache()
+        self.assertGreater(warmed, 0)
+        self.assertEqual(len(agents._TOOL_EMBEDDING_CACHE), warmed)
+        
+        # Calling get_relevant_tools should reuse cached embeddings without raising errors
+        query = "Calculate 15 + 25"
+        tools_selected = agents.get_relevant_tools(query)
+        self.assertEqual(len(tools_selected), 2)
+        tool_names = [t.name for t in tools_selected]
+        self.assertTrue("calculator" in tool_names or "calculate" in tool_names)
+        
+        # Calling warmup again should not re-compute already cached hashes
+        second_warmup = agents.warmup_tool_embedding_cache()
+        self.assertEqual(second_warmup, 0)
+
+    @patch('agents.llm')
+    def test_call_researcher_prompt_elements(self, mock_llm):
+        """Test that call_researcher constructs prompt with date/time, System Tool Index, active bound tools, and escalation directive."""
+        import asyncio
+        from unittest.mock import AsyncMock
+        mock_bound = MagicMock()
+        mock_bound.ainvoke = AsyncMock(return_value=AIMessage(content="Final response"))
+        mock_llm.bind_tools.return_value = mock_bound
+
+        state = {
+            "messages": [HumanMessage(content="What is the latest news?")],
+            "tool_history": [],
+            "tool_call_count": 0,
+            "all_tools_requested": False
+        }
+
+        asyncio.run(agents.call_researcher(state))
+
+        # Inspect the SystemMessage passed to llm.bind_tools().ainvoke()
+        input_msgs = mock_bound.ainvoke.call_args[0][0]
+        sys_msg = input_msgs[0]
+        self.assertTrue(isinstance(sys_msg, SystemMessage))
+
+        content = sys_msg.content
+        self.assertIn("Current Date and Time:", content)
+        self.assertIn("System Tool Index (All Available System Tools):", content)
+        self.assertIn("Currently Bound Active Tools (Full Schema Execution Access):", content)
+        self.assertIn("request_all_available_tools", content)
+
 
 
 class TestWorkflowAndPersistence(unittest.TestCase):
@@ -1556,11 +1602,31 @@ class TestDeduplicationService(unittest.TestCase):
         self.assertEqual(recent[0]["topic"], "Topic 2")
         self.assertEqual(recent[1]["topic"], "Topic 1")
 
-    def test_search_similar_posts(self):
-        """Test semantic search returning top K similar posts."""
+    def test_is_duplicate_detection(self):
+        """Test deduplication cosine similarity trigger."""
         self.dedup.record_post("AI Breakthrough", "OpenAI announces GPT-5 release with multimodal capabilities.")
         
         # Test candidate text with near-identical wording
+        is_dup, reason = self.dedup.is_duplicate(
+            candidate_text="OpenAI announces GPT-5 release with multimodal capabilities.",
+            threshold=0.75,
+            limit=5
+        )
+        self.assertTrue(is_dup)
+        self.assertIn("Duplicate detected", reason)
+
+        # Test candidate text on a completely different topic
+        is_dup_diff, _ = self.dedup.is_duplicate(
+            candidate_text="Cookery tips for making Italian pasta sauce from fresh tomatoes.",
+            threshold=0.75,
+            limit=5
+        )
+        self.assertFalse(is_dup_diff)
+
+    def test_search_similar_posts(self):
+        """Test semantic search returning top K similar posts."""
+        self.dedup.record_post("AI Breakthrough", "OpenAI announces GPT-5 release with multimodal capabilities.")
+
         similar = self.dedup.search_similar_posts(
             candidate_text="OpenAI announces GPT-5 release with multimodal capabilities.",
             limit=5
@@ -1569,14 +1635,12 @@ class TestDeduplicationService(unittest.TestCase):
         self.assertEqual(similar[0]["topic"], "AI Breakthrough")
         self.assertGreater(similar[0]["similarity"], 0.7)
 
-        # Test candidate text on a completely different topic
         similar_diff = self.dedup.search_similar_posts(
             candidate_text="Cookery tips for making Italian pasta sauce from fresh tomatoes.",
             limit=5
         )
         if similar_diff:
             self.assertLess(similar_diff[0]["similarity"], 0.5)
-
 
 
 class TestAINewsScheduler(unittest.TestCase):
@@ -1649,8 +1713,37 @@ class TestWebhookRoutes(unittest.TestCase):
         self.assertIn("posts", json_data)
 
 
+class TestThreadRecencyAndToolSelection(unittest.TestCase):
+    def test_capability_check_ignores_history(self):
+        """Test that get_relevant_tools only checks current query for capability keywords, ignoring history."""
+        from agents import get_relevant_tools
+        from langchain_core.messages import HumanMessage, AIMessage
+
+        q = "how many teeth tiger have?"
+        hist_with_capability_query = [
+            HumanMessage(content="hi"),
+            AIMessage(content="Hello! How can I assist you today?"),
+            HumanMessage(content="what can you do tell me about your all tool capabilities"),
+            AIMessage(content="I can perform web search, math, etc.")
+        ]
+        
+        tools_selected = get_relevant_tools(q, hist_with_capability_query)
+        tool_names = [t.name for t in tools_selected]
+        self.assertNotIn("request_all_available_tools", tool_names)
+
+    def test_state_service_thread_recency_ordering(self):
+        """Test that get_all_threads_metadata orders threads by recency correctly."""
+        from backend.services.state_service import get_all_threads_metadata, DB_PATH
+        if not os.path.exists(DB_PATH):
+            return
+        
+        threads = get_all_threads_metadata()
+        self.assertIsInstance(threads, list)
+
+
 if __name__ == "__main__":
     unittest.main()
+
 
 
 

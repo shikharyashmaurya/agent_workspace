@@ -17,6 +17,17 @@ env_path = os.path.join(src_dir, ".env")
 if os.path.exists(env_path):
     load_dotenv(env_path)
 
+def pytest_addoption(parser):
+    parser.addoption(
+        "--run-llm-eval",
+        action="store_true",
+        default=False,
+        help="Execute live LLM tool calling evaluation suite against rotatable API keys."
+    )
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", "llm_eval: Mark test as requiring live LLM API execution")
+
 # Import DeepEval base model and key manager
 from deepeval.models import DeepEvalBaseLLM
 from key_manager import get_rotatable_llm, key_manager

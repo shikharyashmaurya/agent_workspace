@@ -340,7 +340,9 @@ with st.sidebar:
     
     # Instant New Chat button at top of sidebar
     if st.button("➕ New Chat", width="stretch", type="primary"):
-        st.session_state.current_thread = f"chat_{uuid.uuid4().hex[:8]}"
+        new_tid = f"chat_{uuid.uuid4().hex[:8]}"
+        st.session_state.current_thread = new_tid
+        st.session_state.conversation_thread_selector = new_tid
         st.rerun()
         
     threads_data = get_existing_threads()
@@ -366,12 +368,19 @@ with st.sidebar:
         current_idx = options.index(st.session_state.current_thread)
     except ValueError:
         current_idx = 0
+
+    st.session_state.conversation_thread_selector = st.session_state.current_thread
+
+    def on_thread_select_change():
+        st.session_state.current_thread = st.session_state.conversation_thread_selector
         
     selected_thread_id = st.selectbox(
         "Select Conversation",
         options=options,
         index=current_idx,
-        format_func=lambda tid: thread_map.get(tid, tid)
+        format_func=lambda tid: thread_map.get(tid, tid),
+        key="conversation_thread_selector",
+        on_change=on_thread_select_change
     )
     
     if selected_thread_id != st.session_state.current_thread:
@@ -386,7 +395,9 @@ with st.sidebar:
             try:
                 response = requests.delete(f"{BACKEND_URL}/api/threads/{thread_to_delete}")
                 if response.status_code == 200:
-                    st.session_state.current_thread = f"chat_{uuid.uuid4().hex[:8]}"
+                    new_tid = f"chat_{uuid.uuid4().hex[:8]}"
+                    st.session_state.current_thread = new_tid
+                    st.session_state.conversation_thread_selector = new_tid
                     st.success("Deleted conversation.")
                     st.rerun()
                 else:
@@ -1147,7 +1158,7 @@ if pending_state and not is_interrupted:
                     target_options = ["None"] + cols
                     val_target = st.selectbox("Select Target Variable", options=target_options, index=target_options.index(default_target) if default_target in target_options else 0, key="rerun_val_target_variable", disabled=(mode_target == "delegate"))
 
-                submitted_rerun = st.form_submit_button("🔄 Re-run Analysis Pipeline", use_container_width=True)
+                submitted_rerun = st.form_submit_button("🔄 Re-run Analysis Pipeline", width="stretch")
                 if submitted_rerun:
                     try:
                         state_file_path = os.path.join(WORKSPACE_DIR, f"{base_name_str}_state_{st.session_state.current_thread}.json")
@@ -1210,12 +1221,7 @@ if pending_state and not is_interrupted:
 # Chat Input & Runner
 user_query = st.chat_input("Ask a question, run web search, or perform calculations...", disabled=is_interrupted)
 
-# Session state query submission tracking to prevent automatic/duplicate executions on programmatic reruns
-if "last_submitted_query" not in st.session_state:
-    st.session_state.last_submitted_query = None
-
-if user_query and user_query != st.session_state.last_submitted_query:
-    st.session_state.last_submitted_query = user_query
+if user_query:
     st.session_state.active_query = user_query
     st.rerun()
 

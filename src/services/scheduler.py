@@ -320,5 +320,4 @@ class AINewsScheduler:
 
 
 # Shared singleton instance
-
 ai_news_scheduler = AINewsScheduler()

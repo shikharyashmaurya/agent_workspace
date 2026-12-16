@@ -29,12 +29,6 @@ async def lifespan(app: FastAPI):
     
     logger.info(f"FastAPI lifespan: Starting MCP client connection to server at {mcp_server_path}")
     
-    # Pre-load model AND tool vector embeddings into RAM in background so both are ready with 0 delay during chat
-    import threading
-    import agents
-    threading.Thread(target=agents.preload_tool_embeddings, daemon=True).start()
-    logger.info("FastAPI lifespan: Background eager warmup of embedding model & pre-calculated tool vectors initiated.")
-    
     # Start background AI news scheduler
     ai_news_scheduler.start()
     logger.info("FastAPI lifespan: AI News Webhook Scheduler initialized.")
@@ -78,6 +72,7 @@ async def lifespan(app: FastAPI):
         
         # Set active MCP tools and compile agent workflow
         agents.active_mcp_tools = mcp_tools
+        agents.warmup_tool_embedding_cache()
         agent_app = agents.workflow.compile(checkpointer=memory, interrupt_before=["tools"])
         set_agent_app(agent_app)
         

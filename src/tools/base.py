@@ -56,4 +56,5 @@ def request_all_available_tools(confirm: bool = True) -> str:
         "- ingest_document_to_vault: Chunk-read local Markdown, PDF or Text files and embed them in the memory vault.\n"
         "- execute_python_code: Safely execute Python code snippets in a sandboxed subprocess.\n"
         "- analyze_csv_dataset: Perform statistical profiling, descriptive statistics, correlations, PCA, and anomaly detection on CSV files.\n"
+        "- post_to_instagram: Generate visual graphic cards and post content to Instagram.\n"
     )

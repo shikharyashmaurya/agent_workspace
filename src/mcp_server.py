@@ -26,6 +26,7 @@ logger = logging.getLogger("mcp_server")
 from tools.web_tools import web_search, fetch_webpage_content
 from tools.math_tools import calculator
 from tools.file_tools import write_file, read_file, list_workspace_files
+from tools.validation_tools import validate_web_page
 from tools.weather_tools import get_weather
 from tools.vault_tools import save_to_memory_vault, query_memory_vault, get_embedding_model
 from tools.youtube_tools import summarize_youtube_video
@@ -96,6 +97,17 @@ def list_files(confirm: bool = True) -> str:
     """
     logger.info("mcp: list_files")
     return list_workspace_files.func()
+
+@mcp.tool()
+def validate_page(url: str, run_tests: bool = True) -> str:
+    """Run an automated Playwright validation and OCR extraction on a dynamic webpage, and execute the generated QA test plan using plan_runner.
+    
+    Args:
+        url: The absolute web URL to validate.
+        run_tests: If True, executes the generated Playwright QA test plan with TestPlanRunner. Defaults to True.
+    """
+    logger.info(f"mcp: validate_page with url='{url}', run_tests={run_tests}")
+    return validate_web_page.func(url, run_tests=run_tests)
 
 @mcp.tool()
 def check_weather(city: str) -> str:
